@@ -34,7 +34,7 @@ export const site = {
   sections: { experience: false },
 
   /** The first projects get a full-screen scene each. Any after that go in a compact grid below. */
-  fullScreenProjects: 7,
+  fullScreenProjects: 8,
 };
 
 export const about = {
@@ -75,7 +75,7 @@ export const skills: { group: string; items: Skill[] }[] = [
   {
     group: "Languages",
     items: [
-      { name: "TypeScript", icon: "typescript", usedIn: ["bottleneck", "datapulse", "fine-print", "feed-lab", "second-take"] },
+      { name: "TypeScript", icon: "typescript", usedIn: ["bottleneck", "datapulse", "fine-print", "feed-lab", "second-take", "vitrane"] },
       { name: "Python", icon: "python", usedIn: ["datapulse", "fine-print", "second-take"] },
       { name: "Haskell", icon: "haskell", usedIn: ["boli"] },
       { name: "C#", icon: "dotnet", usedIn: ["ares-sols"] },
@@ -85,8 +85,9 @@ export const skills: { group: string; items: Skill[] }[] = [
   {
     group: "Frontend",
     items: [
-      { name: "React", icon: "react", usedIn: ["bottleneck", "datapulse", "fine-print", "feed-lab", "second-take"] },
-      { name: "Vite", icon: "vite", usedIn: ["bottleneck", "datapulse", "fine-print", "feed-lab", "second-take"] },
+      { name: "React", icon: "react", usedIn: ["bottleneck", "datapulse", "fine-print", "feed-lab", "second-take", "vitrane"] },
+      { name: "Vite", icon: "vite", usedIn: ["bottleneck", "datapulse", "fine-print", "feed-lab", "second-take", "vitrane"] },
+      { name: "Three.js", icon: "three", usedIn: ["vitrane"] },
       { name: "Tailwind CSS", icon: "tailwind", usedIn: ["datapulse"] },
       { name: "Web Workers", usedIn: ["bottleneck", "fine-print", "second-take"] },
     ],
@@ -94,6 +95,8 @@ export const skills: { group: string; items: Skill[] }[] = [
   {
     group: "Backend",
     items: [
+      { name: "Node.js", icon: "node", usedIn: ["vitrane"] },
+      { name: "WebSockets", usedIn: ["vitrane"] },
       { name: "FastAPI", icon: "fastapi", usedIn: ["datapulse"] },
       { name: "SQLAlchemy", icon: "sqlalchemy", usedIn: ["datapulse"] },
     ],
@@ -102,8 +105,8 @@ export const skills: { group: string; items: Skill[] }[] = [
   {
     group: "Databases",
     items: [
-      { name: "PostgreSQL", icon: "postgresql", usedIn: ["datapulse"] },
-      { name: "SQLite", icon: "sqlite", usedIn: ["datapulse"] },
+      { name: "PostgreSQL", icon: "postgresql", usedIn: ["datapulse", "vitrane"] },
+      { name: "SQLite", icon: "sqlite", usedIn: ["datapulse", "vitrane"] },
     ],
   },
   {
