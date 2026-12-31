@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "@fontsource-variable/anek-devanagari/wght.css";
+
+@theme {
+  --color-ground: #0c1211;
+  --color-raise: #151e1b;
+  --color-line: rgb(233 245 239 / 0.13);
+  --color-ink: #f1f5f1;
+  --color-mute: #a9b6b0;
+  --font-sans: "Mona Sans Variable", system-ui, sans-serif;
+  --breakpoint-lg: 62rem;
+}
+
+/* Lets the hero fade from one project's color to the next. */
+@property --world { syntax: "<color>"; inherits: true; initial-value: #0d3a34; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #5fe0c0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; color-scheme: dark; background: var(--color-ground); }
+p { text-wrap: pretty; }
+body { margin: 0; background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+::selection { background: #5fe0c0; color: #0c1211; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
+
+@layer components {
+  .wrap { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+  .display { font-stretch: 114%; font-weight: 640; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
+  .title { font-stretch: 110%; font-weight: 620; letter-spacing: -0.028em; line-height: 1.06; text-wrap: balance; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3rem; padding: 0 1.15rem; border-radius: 0.7rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s; }
+  .btn svg { transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .btn:active { transform: scale(0.97); }
+  .btn-solid { background: var(--color-ink); color: var(--color-ground); }
+  .btn-solid:hover { background: var(--accent); }
+  .btn-line { border: 1px solid rgb(241 245 241 / 0.28); background: rgb(12 18 17 / 0.25); }
+  .btn-line:hover { border-color: var(--color-ink); background: rgb(241 245 241 / 0.08); }
+  .btn:hover .down { transform: translateY(3px); }
+  .btn:hover .out { transform: translate(2px, -2px); }
+}
+
+.world { transition: --world 1.1s ease, --accent 0.6s ease; }
+.hero-light {
+  background:
+    radial-gradient(34rem 26rem at 72% 44%, color-mix(in oklab, var(--accent) 17%, transparent), transparent 72%),
+    radial-gradient(76rem 50rem at 74% 40%, color-mix(in oklab, var(--world) 94%, white 6%), transparent 74%),
+    linear-gradient(color-mix(in oklab, var(--world) 62%, var(--color-ground)), var(--color-ground) 97%);
+}
+
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.rail-fill { transform-origin: left; animation: fill 9s linear both; }
+.rail-fill[data-hold="true"] { animation-play-state: paused; }
+
+@keyframes beacon { 0% { box-shadow: 0 0 0 0 rgb(95 224 192 / 0.55); } 70%, 100% { box-shadow: 0 0 0 9px rgb(95 224 192 / 0); } }
+.pulse { animation: beacon 2.6s ease-out infinite; }
+
+/* Project cards: a light follows the pointer and the screenshot leans in. */
+.card { background: color-mix(in oklab, var(--world) 88%, var(--color-ground)); transition: background-color 0.4s; isolation: isolate; }
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.35s; background: radial-gradient(30rem circle at var(--px, 50%) var(--py, 50%), color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%); }
+.card .shot { transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.09); }
+.card .hint { transition: transform 0.3s, background-color 0.3s, color 0.3s; }
+@media (hover: hover) {
+  .card:hover::before { opacity: 1; }
+  .card:hover .shot { transform: scale(1.03) translate(-0.6%, -1%); }
+  .card:hover .hint { background: var(--accent); color: var(--color-ground); transform: rotate(90deg); }
+}
+.card:has(.open:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 4px; }
+.open:focus-visible { outline: none; }
+
+.sheet { margin: auto; width: min(64rem, 100vw); max-width: none; height: min(100dvh, 100%); max-height: none; padding: 0; border: 0; background: var(--color-ground); color: var(--color-ink); overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 48rem) { .sheet { height: calc(100dvh - 4rem); border-radius: 1.25rem; } }
+.sheet::backdrop { background: rgb(4 8 7 / 0.78); backdrop-filter: blur(6px); }
+.sheet[open] { animation: rise 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sheet[open]::backdrop { animation: dim 0.3s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes dim { from { opacity: 0; } }
+body:has(.sheet[open]) { overflow: hidden; }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Full-screen project scenes */
+.scene { background: radial-gradient(48rem 34rem at 76% 46%, color-mix(in oklab, var(--accent) 20%, var(--world)), var(--world) 72%); }
+.scene-slot + .scene-slot { margin-top: 1rem; }
+@media (min-width: 62rem) and (min-height: 42rem) {
+  .scene { height: calc(100svh - 5rem); }
+  .scene-pin { position: sticky; top: 4.5rem; }
+  .scene-slot { height: calc(135svh - 5rem); }
+  .scene-slot.scene-last { height: auto; }
+  .scene-slot + .scene-slot { margin-top: -20svh; position: relative; }
+  .scene-shot { max-height: calc(100svh - 11rem); }
+}
+
+/* BOLI editor: colored text underneath, the real text box on top */
+.boli-code { grid-template-columns: minmax(0, 1fr); }
+.boli-code > * { grid-area: 1 / 1; margin: 0; padding: 1rem; font: 400 1rem/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.boli-code pre { color: var(--color-ink); min-height: 100%; }
+.boli-code b { font-weight: 400; color: #ff94d2; }
+.boli-code i { font-style: normal; color: #c9a3bb; }
+.boli-code textarea { display: block; width: 100%; height: 100%; resize: none; overflow: hidden; border: 0; outline: 0; background: transparent; color: transparent; caret-color: #fff; }
+.boli-code textarea::selection { background: rgb(255 148 210 / 0.35); color: transparent; }
+.boli-code:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (min-width: 40rem) { .boli-code > * { font-size: 0.9375rem; } }
