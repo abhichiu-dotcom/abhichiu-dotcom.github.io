@@ -13,7 +13,7 @@ import { CrowdCanvas } from "./CrowdCanvas";
 /** Doors the button adds, for anyone not using a mouse. */
 const spare = [["right", 37], ["top", 55]] as const;
 
-const shown = projects.slice(0, 7);
+const shown = projects.slice(0, site.fullScreenProjects);
 
 export function Hero() {
   const [at, setAt] = useState(0);
