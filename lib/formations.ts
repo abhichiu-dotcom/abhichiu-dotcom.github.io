@@ -5,7 +5,7 @@
  */
 
 export type FormationId =
-  | "crowd" | "columns" | "text" | "daynight" | "takes" | "mars" | "boli" | "hello" | "scatter";
+  | "crowd" | "columns" | "text" | "daynight" | "takes" | "mars" | "boli" | "riders" | "hello" | "scatter";
 
 export type Dots = {
   n: number;
@@ -241,6 +241,95 @@ const mars: Formation = {
   },
 };
 
+/* Vitrane: a small match that really plays. Riders steer for open ground and break when they touch a wall. */
+const arena = [[20, 3], [84, 3], [98, 17], [98, 58], [84, 72], [20, 72], [6, 58], [6, 17]];
+const inArena = (x: number, y: number, m: number) => x > 6 + m && x < 98 - m && y > 3 + m && y < 72 - m && Math.abs(x - 52) + Math.abs(y - 37.5) < 66.5 - m * 1.4;
+type Rider = { x: number; y: number; dir: number; turn: number; path: number[][]; dead: number; think: number };
+
+const riders: Formation = (() => {
+  const TEAM = 4, GAP = 0.72, SPEED = 17, CELL = 1.5, COLS = 70, ROWS = 52, STEP = 1 / 60;
+  let list: Rider[] = [], clock = 0, rnd = random(1);
+  const grid = new Uint8Array(COLS * ROWS);
+  const starts = [[18, 20, 0.5], [86, 55, 3.6], [84, 18, 2.4], [20, 56, -0.6]];
+  const taken = (x: number, y: number) => grid[((y / CELL) | 0) * COLS + ((x / CELL) | 0)] > 0;
+  const open = (x: number, y: number, dir: number, far: number) => {
+    for (let s = 2.4; s < far; s += 1) if (!inArena(x + Math.cos(dir) * s, y + Math.sin(dir) * s, 1.5) || taken(x + Math.cos(dir) * s, y + Math.sin(dir) * s)) return s;
+    return far;
+  };
+  const place = (r: Rider) => {
+    let best = -1, spot = starts[0];
+    for (let k = 0; k < 14; k++) {
+      const x = 14 + rnd() * 76, y = 10 + rnd() * 55, dir = Math.atan2(37.5 - y, 52 - x) + rnd() - 0.5;
+      if (!inArena(x, y, 6)) continue;
+      const score = open(x, y, dir, 30) + Math.min(...list.map((o) => o === r || o.dead ? 30 : Math.hypot(o.x - x, o.y - y)));
+      if (score > best) { best = score; spot = [x, y, dir]; }
+    }
+    [r.x, r.y, r.dir] = spot; r.turn = 0; r.path = [[r.x, r.y, r.dir]]; r.dead = 0;
+  };
+  const tick = (long: number) => {
+    grid.fill(0);
+    // the newest bit of each wall doesn't count, or riders would crash into themselves
+    for (const r of list) if (!r.dead) for (let k = 5; k < r.path.length; k++) grid[((r.path[k][1] / CELL) | 0) * COLS + ((r.path[k][0] / CELL) | 0)] = 1;
+    for (const r of list) {
+      if (r.dead) { r.dead += STEP; if (r.dead > 1.7) place(r); continue; }
+      r.think -= STEP;
+      if (r.think <= 0) {
+        r.think = 0.09 + rnd() * 0.07;
+        let best = -1, want = 0;
+        for (let k = -4; k <= 4; k++) {
+          const score = open(r.x, r.y, r.dir + k * 0.34, 26) - Math.abs(k) * 0.7 + rnd() * 5;
+          if (score > best) { best = score; want = k / 4; }
+        }
+        r.turn = want * 2.7;
+      }
+      r.dir += r.turn * STEP;
+      r.x += Math.cos(r.dir) * SPEED * STEP; r.y += Math.sin(r.dir) * SPEED * STEP;
+      const [px, py] = r.path[0];
+      if (Math.hypot(r.x - px, r.y - py) >= GAP) { r.path.unshift([r.x, r.y, r.dir]); if (r.path.length > long) r.path.pop(); }
+      const nx = r.x + Math.cos(r.dir), ny = r.y + Math.sin(r.dir);
+      const beside = list.some((o) => o !== r && !o.dead && o.path.slice(0, 6).some(([x, y]) => Math.hypot(x - nx, y - ny) < 1.5));
+      if (!inArena(r.x, r.y, 0.8) || taken(nx, ny) || beside) r.dead = STEP;
+    }
+  };
+  const each = (d: Dots) => Math.floor(d.n / TEAM);
+  return {
+    palette: ["#d3f26a", "#ff6f9f", "#6fd4ff", "#ffb35c", "#ffffff"],
+    build(d) {
+      rnd = random(16); clock = 0;
+      list = starts.map(([x, y, dir]) => ({ x, y, dir, turn: 0, path: [[x, y, dir]], dead: 0, think: 0 }));
+      for (let i = 0; i < d.n; i++) { d.a[i] = rnd() * 6.283; d.b[i] = 4 + rnd() * 13; }
+      // start mid-match, so there is already glass to look at
+      for (let k = 0; k < 330; k++) tick(each(d) / 2);
+    },
+    move(d, t) {
+      for (let k = 0; clock + STEP <= t; k++) { clock += STEP; if (k < 6) tick(each(d) / 2); }
+      const m = each(d), BIKE = 12;
+      for (let i = 0; i < d.n; i++) {
+        const w = i % TEAM, k = Math.min(m - 1, Math.floor(i / TEAM)), r = list[w];
+        if (k < BIKE && !r.dead) {
+          const back = 1.6 - (k >> 1) * 0.62, side = (k % 2 ? 1 : -1) * 0.34, c = Math.cos(r.dir), s = Math.sin(r.dir);
+          d.tx[i] = r.x + c * back - s * side; d.ty[i] = r.y + s * back + c * side;
+          d.c[i] = 4; d.r[i] = 0.62;
+          continue;
+        }
+        const row = (k - BIKE) >> 1, last = r.path.length - 1, at = r.path[Math.max(0, Math.min(last, row))];
+        const side = (k % 2 ? 1 : -1) * 0.42;
+        const burst = r.dead ? 1 - Math.exp(-r.dead * 3.2) : 0;
+        d.tx[i] = at[0] - Math.sin(at[2]) * side + Math.cos(d.a[i]) * d.b[i] * burst;
+        d.ty[i] = at[1] + Math.cos(at[2]) * side + Math.sin(d.a[i]) * d.b[i] * burst;
+        d.c[i] = w;
+        d.r[i] = r.dead ? 0.5 * Math.max(0, 1 - r.dead / 1.5) : row > last ? 0 : 0.42;
+      }
+    },
+    backdrop(ctx) {
+      ctx.beginPath();
+      arena.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.stroke();
+    },
+  };
+})();
+
 /** Draws something off-screen and stands the dots inside the ink. */
 function inked(palette: string[], paint: (g: CanvasRenderingContext2D, W: number, H: number) => void): Formation {
   return {
@@ -306,7 +395,7 @@ const scatter: Formation = {
 };
 
 export const formations: Record<FormationId, Formation> = {
-  crowd, columns, text, daynight, takes, mars, scatter,
+  crowd, columns, text, daynight, takes, mars, riders, scatter,
   boli: letters("बोली", '700 SIZE "Anek Devanagari Variable", "Noto Sans Devanagari", sans-serif', ["#ff94d2", "#ffb3a0", "#ffd27a"], 210),
   hello: letters("hello", '800 SIZE "Mona Sans Variable", sans-serif', ["#5fe0c0", "#82b1ff", "#b3a4ff", "#ff94d2", "#ff8f78", "#ffa15c", "#f4d95c"], 180),
 };
