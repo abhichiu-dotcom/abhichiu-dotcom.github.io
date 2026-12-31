@@ -10,7 +10,7 @@ One crowd of dots that rearranges itself into each project. Built with Next.js, 
 | Example programs in the BOLI playground | `content/boliExamples.ts` |
 | Name, bio, email, social links, photo, skills, experience | `content/site.ts` |
 
-**Add a project:** copy the example at the top of `content/projects.ts`, fill it in, and put its screenshot in `public/projects`. The hero, cards, filters and detail pages update themselves. Order in the file is order on the page, and the first seven appear in the hero.
+**Add a project:** copy the example at the top of `content/projects.ts`, fill it in, and put its screenshot in `public/projects`. The hero, cards, filters and detail pages update themselves. Order in the file is order on the page, and the first eight appear in the hero.
 
 **Hide the experience section:** set `experience: false` under `sections` in `content/site.ts`.
 
