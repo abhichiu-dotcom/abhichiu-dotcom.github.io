@@ -19,7 +19,7 @@ export const site = {
     "I'm Abhishek. I make web apps, simulations, games and, this year, a programming language. I also publish how well they work and where they don't.",
 
   /** Set to an address to show an email button in the contact section. null hides it. */
-  email: null as string | null,
+  email: "abhichiu@gmail.com" as string | null,
   socials: [
     { label: "GitHub", handle: "abhichiu-dotcom", href: "https://github.com/abhichiu-dotcom" },
     { label: "LinkedIn", handle: "abhishek-sharma", href: "https://www.linkedin.com/in/abhishek-sharma-289516344/" },
@@ -145,5 +145,5 @@ export const experience: { group: string; items: Entry[] }[] = [
 
 export const contact = {
   title: "Got a hard question and a messy dataset?",
-  text: "Or an internship, a project, or an app of mine that broke in an interesting way. LinkedIn is the quickest way to reach me.",
+  text: "Or an internship, a project, or an app of mine that broke in an interesting way. Email is the best way to reach me.",
 };
